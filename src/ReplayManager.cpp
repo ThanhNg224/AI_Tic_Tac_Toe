@@ -1,5 +1,6 @@
 #include "ReplayManager.h"
 #include <array>
+#include <cstdio>
 #include <fstream>
 #include <sstream>
 #include <tuple>
@@ -9,19 +10,20 @@ void ReplayManager::recordMove(int row, int col, char player) {
     moves.emplace_back(row, col, player);
 }
 
-void ReplayManager::saveToFile(const std::string &filename) {
-    std::ofstream outFile(filename);
-    if (!outFile) {
-        std::cerr << "Failed to open file for writing: " << filename << "\n";
-        return;
+bool ReplayManager::saveToFile(const std::string &filename) const {
+    if (moves.empty()) return false;
+    std::ostringstream formatted;
+    for (const auto &[row, col, mark] : moves) {
+        formatted << row << ' ' << col << ' ' << mark << '\n';
     }
-    std::cout << "Replay saved to: " << filename << "\n"; // Print save location
-    for (const auto &move : moves) {
-        outFile << std::get<0>(move) << " " << std::get<1>(move) << " " << std::get<2>(move) << "\n";
-    }
-    outFile.close();
+    const std::string data = formatted.str();
+    // C11 exclusive create mode: an existing path, including a symlink, is not overwritten.
+    std::FILE* file = std::fopen(filename.c_str(), "wx");
+    if (!file) return false;
+    const bool written = std::fwrite(data.data(), 1, data.size(), file) == data.size();
+    const bool closed = std::fclose(file) == 0;
+    return written && closed;
 }
-
 
 bool ReplayManager::loadFromFile(const std::string &filename) {
     std::ifstream inFile(filename);

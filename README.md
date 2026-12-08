@@ -22,9 +22,9 @@ Choose a mode, then enter the row and column as two zero-based numbers, such as 
 | Normal | Blocks an immediate opposing win when one is available. |
 | Hard | Prioritizes an immediate win and uses bounded minimax with alpha–beta pruning to score replies. |
 
-## Replay a match
+## Save and replay a match
 
-Choose **Replay** and provide a text file with one `row column mark` move per line:
+After a completed match, choose **Save last completed match** and enter a new file path. The game never overwrites an existing replay. Choose **Replay** and provide a text file with one `row column mark` move per line:
 
 ```text
 0 0 X
@@ -32,7 +32,7 @@ Choose **Replay** and provide a text file with one `row column mark` move per li
 0 1 X
 ```
 
-The viewer rejects malformed, out-of-bounds, and overlapping moves. It does not automatically save matches or maintain player statistics.
+The viewer rejects malformed, out-of-bounds, and overlapping moves. Saving is explicit, and the most recent completed match stays in memory until you exit. Player statistics are not tracked.
 
 ## Code and verification
 

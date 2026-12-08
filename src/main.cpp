@@ -1,26 +1,27 @@
 #include <iostream>
 #include "Menu.h"
 #include <limits>
+#include <utility>
 #include "Board.h"
-#include "Bot.h"
 #include "gameplay.h"
-#include "ReplayManager.h" // Add ReplayManager
+#include "ReplayManager.h"
 
-void playTwoPlayerGame();
-void playWithBotGame(int difficulty);
-void replayGame(); // Updated implementation
+void replayGame();
+void saveLastMatch(const std::optional<ReplayManager>& match);
 
 int main() {
     std::vector<std::string> mainOptions = {
         "Play with Other Player",
         "Play with BOT",
         "Replay",
-        "Player's Information",
+        "Save last completed match",
         "Guide",
         "Exit"
     };
 
     Menu mainMenu("MAIN MENU", mainOptions);
+
+    std::optional<ReplayManager> lastMatch;
 
     while (true) {
         mainMenu.display();
@@ -30,7 +31,7 @@ int main() {
 
         switch (mainChoice) {
             case 1:
-                playTwoPlayerGame();
+                if (auto match = playGame()) lastMatch = std::move(match);
                 break;
 
             case 2: {
@@ -49,15 +50,15 @@ int main() {
                     switch (botChoice) {
                         case 1:
                             std::cout << "Easy Mode selected.\n";
-                            playWithBotGame(1);
+                            if (auto match = playGame(1)) lastMatch = std::move(match);
                             break;
                         case 2:
                             std::cout << "Normal Mode selected.\n";
-                            playWithBotGame(2);
+                            if (auto match = playGame(2)) lastMatch = std::move(match);
                             break;
                         case 3:
                             std::cout << "Hard Mode selected.\n";
-                            playWithBotGame(3);
+                            if (auto match = playGame(3)) lastMatch = std::move(match);
                             break;
                         case 4:
                             std::cout << "Returning to MAIN MENU...\n";
@@ -72,11 +73,11 @@ int main() {
             }
 
             case 3:
-                replayGame(); // Updated
+                replayGame();
                 break;
 
             case 4:
-                std::cout << "Player's Information (TODO: Implement).\n";
+                saveLastMatch(lastMatch);
                 break;
 
             case 5:
@@ -108,7 +109,7 @@ void replayGame() {
     ReplayManager replayManager;
     std::string filename;
     std::cout << "Enter filename to load replay: ";
-    if (!(std::cin >> filename)) return;
+    if (!std::getline(std::cin, filename) || filename.empty()) return;
 
     if (!replayManager.loadFromFile(filename)) {
         std::cout << "Failed to load replay.\n";
@@ -123,8 +124,25 @@ void replayGame() {
         std::cout << "Replaying move: Player " << player << " at (" << row << ", " << col << ")\n";
         board.placeMark(row, col, player);
         board.display();
-        
+
     }
 
     std::cout << "Replay finished.\n";
+}
+
+
+void saveLastMatch(const std::optional<ReplayManager>& match) {
+    if (!match) {
+        std::cout << "Finish a match before saving.\n";
+        return;
+    }
+
+    std::string filename;
+    std::cout << "Choose a new path for the replay: ";
+    if (!std::getline(std::cin, filename) || filename.empty()) return;
+    if (match->saveToFile(filename)) {
+        std::cout << "Replay saved.\n";
+    } else {
+        std::cout << "Could not save replay. Choose a new writable path.\n";
+    }
 }

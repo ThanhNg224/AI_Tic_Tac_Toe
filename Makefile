@@ -23,6 +23,7 @@ test: all $(BUILD_DIR)/regression
 	$(BUILD_DIR)/regression
 	printf '6\n' | $(BUILD_DIR)/tic-tac-toe | grep -q 'Goodbye'
 	$(BUILD_DIR)/tic-tac-toe </dev/null >/dev/null
+	sh tests/replay_cli.sh $(BUILD_DIR)/tic-tac-toe
 
 clean:
 	rm -rf $(BUILD_DIR)
