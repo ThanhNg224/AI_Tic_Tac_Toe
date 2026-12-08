@@ -1,26 +1,47 @@
 # AI Tic-Tac-Toe
 
-A dependency-free C++ terminal game for two local players or one player against a bot. Play on a 10×10 board; five matching marks in a row, column, or diagonal wins.
+> A dependency-free C++ terminal game: play five-in-a-row against a friend or an AI on a 10 × 10 board.
 
-## Build and run
+Local multiplayer, three bot difficulty levels, and a file-based replay viewer share the same board rules. There is no account, network service, or external game engine.
 
-Install a C++17 compiler and GNU Make. On Linux, macOS, or a Windows Unix-compatible shell such as WSL:
+## Quick start
+
+**Requires:** a C++17 compiler and GNU Make. Use a terminal on Linux, macOS, or Windows with WSL.
 
 ```sh
 make
 ./build/tic-tac-toe
-make test
 ```
 
-Rows and columns are zero-based. Easy chooses a random valid move, Normal blocks immediate winning moves, and Hard evaluates legal responses with a bounded minimax search and prioritizes immediate wins. The test target covers bot decisions, replay validation, and menu startup/exit.
+Choose a mode, then enter the row and column as two zero-based numbers, such as `4 6`. Five marks in a horizontal, vertical, or diagonal line wins.
 
-## Replay
+| Mode | How it plays |
+| --- | --- |
+| Two players | Alternate turns locally as X and O. |
+| Easy | Selects a random empty square. |
+| Normal | Blocks an immediate opposing win when one is available. |
+| Hard | Prioritizes an immediate win and uses bounded minimax with alpha–beta pruning to score replies. |
 
-Select **Replay** and enter a path to a text file with one `row column mark` move per line, for example:
+## Replay a match
+
+Choose **Replay** and provide a text file with one `row column mark` move per line:
 
 ```text
 0 0 X
 1 2 O
+0 1 X
 ```
 
-The replay player rejects malformed, out-of-bounds and overlapping moves. The game does not currently save matches automatically or track player statistics.
+The viewer rejects malformed, out-of-bounds, and overlapping moves. It does not automatically save matches or maintain player statistics.
+
+## Code and verification
+
+- [Board](src/Board.cpp) owns cell state and five-in-a-row detection.
+- [Bot](src/Bot.cpp) selects moves. [ReplayManager](src/ReplayManager.cpp) loads and validates move lists.
+- [Gameplay](src/gameplay.cpp) coordinates turns; [the menu](src/Menu.cpp) handles input.
+
+```sh
+make test
+```
+
+The Linux build and regression test ran successfully. [Regression cases](tests/regression.cpp) cover bot choices, board rules, and replay validation; the Make target also checks menu startup and exit.
