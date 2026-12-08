@@ -138,3 +138,11 @@ bool Board::checkForWin(char mark) const {
     }
     return false;
 }
+
+bool Board::removeMark(int row, int col) {
+    if (row < 0 || row >= size || col < 0 || col >= size || grid[row][col] == ' ') {
+        return false;
+    }
+    grid[row][col] = ' ';
+    return true;
+}

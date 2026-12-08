@@ -20,6 +20,7 @@ void playTwoPlayerGame() {
 
         // Input validation
         if (std::cin.fail()) {
+            if (std::cin.eof() || std::cin.bad()) return;
             std::cin.clear();
             std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
             std::cout << "Invalid input. Please enter two integers.\n";
@@ -73,6 +74,7 @@ void playWithBotGame(int difficulty) {
 
             // Input validation
             if (std::cin.fail()) {
+                if (std::cin.eof() || std::cin.bad()) return;
                 std::cin.clear();
                 std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
                 std::cout << "Invalid input. Please enter two integers.\n";

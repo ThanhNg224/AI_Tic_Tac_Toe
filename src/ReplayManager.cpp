@@ -1,5 +1,7 @@
 #include "ReplayManager.h"
+#include <array>
 #include <fstream>
+#include <sstream>
 #include <tuple>
 #include <iostream>
 
@@ -28,13 +30,25 @@ bool ReplayManager::loadFromFile(const std::string &filename) {
         return false;
     }
 
-    moves.clear();
-    int row, col;
-    char player;
-    while (inFile >> row >> col >> player) {
-        moves.emplace_back(row, col, player);
+    constexpr int boardSize = 10;
+    std::array<std::array<bool, boardSize>, boardSize> occupied{};
+    decltype(moves) parsed;
+    std::string line;
+    while (std::getline(inFile, line)) {
+        std::istringstream fields(line);
+        int row, col;
+        char player;
+        std::string extra;
+        if (!(fields >> row >> col >> player) || fields >> extra ||
+            row < 0 || row >= boardSize || col < 0 || col >= boardSize ||
+            (player != 'X' && player != 'O') || occupied[row][col]) {
+            return false;
+        }
+        occupied[row][col] = true;
+        parsed.emplace_back(row, col, player);
     }
-    inFile.close();
+    if (inFile.bad() || parsed.empty()) return false;
+    moves.swap(parsed);
     return true;
 }
 

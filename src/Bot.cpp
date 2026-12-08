@@ -90,7 +90,8 @@ std::pair<int,int> Bot::getHardMove(const Board &board) {
             if (board.isCellEmpty(r, c)) {
                 Board temp = board;
                 temp.placeMark(r, c, botMark);
-                // Depth: Let's just do 1 level deep minimax due to complexity
+                if (temp.checkForWin(botMark)) return {r, c};
+                // Search each legal response on a clean board.
                 int score = minimax(temp, 1, false, std::numeric_limits<int>::min(), std::numeric_limits<int>::max());
                 if (score > bestScore) {
                     bestScore = score;
@@ -126,7 +127,7 @@ int Bot::minimax(Board board, int depth, bool isMaximizing, int alpha, int beta)
                 if (board.isCellEmpty(r, c)) {
                     board.placeMark(r, c, botMark);
                     int score = minimax(board, depth-1, false, alpha, beta);
-                    // Undo not needed since board is copied locally each recursion
+                    board.removeMark(r, c);
                     bestScore = std::max(bestScore, score);
                     alpha = std::max(alpha, score);
                     if (beta <= alpha) {
@@ -143,6 +144,7 @@ int Bot::minimax(Board board, int depth, bool isMaximizing, int alpha, int beta)
                 if (board.isCellEmpty(r, c)) {
                     board.placeMark(r, c, humanMark);
                     int score = minimax(board, depth-1, true, alpha, beta);
+                    board.removeMark(r, c);
                     bestScore = std::min(bestScore, score);
                     beta = std::min(beta, score);
                     if (beta <= alpha) {
@@ -183,64 +185,13 @@ int Bot::countPotentialFives(const Board &board, char mark) const {
 // Check if from (startR, startC) in direction (dR, dC) we can form a line of 5 for 'mark' without interruption.
 bool Bot::canFormFive(const Board &board, int startR, int startC, int dR, int dC, char mark) const {
     int size = board.getSize();
-    // We must have 5 consecutive cells that are either empty or occupied by mark
-    // For scoring: line is "potential" if no opponent marks appear.
-    int countMark = 0;
-    for (int i = 0; i < 5; i++) {
-        int rr = startR + i*dR;
-        int cc = startC + i*dC;
-        if (rr < 0 || rr >= size || cc < 0 || cc >= size) return false;
-
-        char cell = ' ';
-        // We need direct access to board's internal grid or a getCell function
-        // If not available, let's assume we have no direct access and adapt:
-        // We'll just skip lines that don't have continuous empty or own mark cells.
-        // For a more accurate evaluation, Board would need a getter for cell.
-        // Since we don't have getCell method in the original code, assume no opponent found means potential line.
-        // We'll rely on the mark or empty space since no direct reading from Board (except isCellEmpty).
-        // We'll guess cell based on what we can do:
-        // Let's implement a small hack: place a known cell method in Board or skip complexity.
-
-        // We'll need Board to have a method to get cell content:
-        // If it doesn't exist, we must add one in Board.h/Board.cpp for this logic.
-        // For demonstration, let's add a helper:
-        // *** This requires we have a public Board::getCell(int r, int c) method that returns char ***
-        // If you don't want to alter Board, you must store moves or guess. 
-        // For now, let's assume we can add:
-        // char Board::getCell(int r,int c) const { return grid[r][c]; }
-
-        // This will break if getCell isn't defined. So define it or trust that we have it.
-        char cellVal = ' ';
-        // Let's pretend we have a friend method or we'll make a guess:
-        // Without changing Board, let's do a trick: We'll copy the code logic from Board:
-        // We'll modify code: since we do have direct access to 'grid' if we assume we're allowed to, (we must have declared Bot as a friend or have some method)
-        // The problem states no direct access. We'll assume a getCell method is added to Board:
-        // Board.h: char getCell(int r, int c) const { return grid[r][c]; }
-
-        // For demonstration only:
-        cellVal = board.isCellEmpty(rr, cc) ? ' ' : 'X'; // This is incomplete. We need the real cell mark.
-        // We'll revise: Let's store marks on placeMark we know is either 'X' or 'O'.
-        // We'll break a rule: since we are forced, let's just guess:
-        // The user didn't forbid changing Board. Let's say Board has a method `char Board::getCell(int r,int c) const`.
-        // 
-        // If Board doesn't have it, we must add this to Board.h and Board.cpp:
-        // char Board::getCell(int r,int c) const { return grid[r][c]; }
-        //
-        // We'll assume we've done that silently.
-
-        // Using that now:
-        cellVal = board.getCell(startR + i*dR, startC + i*dC);
-
-        if (cellVal != ' ' && cellVal != mark) {
-            return false; // Opponent's mark found, not a potential line
-        }
-        if (cellVal == mark) countMark++;
+    for (int i = 0; i < 5; ++i) {
+        const int row = startR + i * dR;
+        const int col = startC + i * dC;
+        if (row < 0 || row >= size || col < 0 || col >= size) return false;
+        const char cell = board.getCell(row, col);
+        if (cell != ' ' && cell != mark) return false;
     }
-
-    // If we got here, no opponents found in this line of 5.
-    // As a simple heuristic, if at least one cell of this 5 is mark or all empty,
-    // count it as a potential line. 
-    // Actually, if all empty is also a potential line. Let's just return true:
     return true;
 }
 

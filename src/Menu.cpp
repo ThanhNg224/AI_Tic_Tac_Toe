@@ -57,6 +57,7 @@ int Menu::getUserChoice() const {
     int choice;
     while (true) {
         std::cin >> choice;
+        if (std::cin.eof() || std::cin.bad()) return 0;
 
         if (std::cin.fail() || choice < 1 || choice > static_cast<int>(options.size())) {
             std::cin.clear(); 

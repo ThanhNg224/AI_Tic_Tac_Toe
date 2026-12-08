@@ -1,11 +1,9 @@
 #include <iostream>
-#include <thread>
-#include <chrono>
 #include "Menu.h"
 #include <limits>
 #include "Board.h"
 #include "Bot.h"
-#include "Gameplay.h"
+#include "gameplay.h"
 #include "ReplayManager.h" // Add ReplayManager
 
 void playTwoPlayerGame();
@@ -28,6 +26,8 @@ int main() {
         mainMenu.display();
         int mainChoice = mainMenu.getUserChoice();
 
+        if (mainChoice == 0) return 0; // End of input.
+
         switch (mainChoice) {
             case 1:
                 playTwoPlayerGame();
@@ -45,6 +45,7 @@ int main() {
                 while (inBotMenu) {
                     botMenu.display();
                     int botChoice = botMenu.getUserChoice();
+                    if (botChoice == 0) return 0;
                     switch (botChoice) {
                         case 1:
                             std::cout << "Easy Mode selected.\n";
@@ -107,7 +108,7 @@ void replayGame() {
     ReplayManager replayManager;
     std::string filename;
     std::cout << "Enter filename to load replay: ";
-    std::cin >> filename;
+    if (!(std::cin >> filename)) return;
 
     if (!replayManager.loadFromFile(filename)) {
         std::cout << "Failed to load replay.\n";
@@ -118,8 +119,7 @@ void replayGame() {
     board.display();
 
     for (const auto &move : replayManager.getMoves()) {
-        int row, col, player;
-        std::tie(row, col, player) = move;
+        const auto [row, col, player] = move;
         std::cout << "Replaying move: Player " << player << " at (" << row << ", " << col << ")\n";
         board.placeMark(row, col, player);
         board.display();
